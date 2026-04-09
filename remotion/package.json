@@ -1,0 +1,27 @@
+{
+  "name": "gavio-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render",
+    "render:tiktok": "remotion render src/index.ts GavioTikTok out/gavio_ad_tiktok.mp4",
+    "render:feed": "remotion render src/index.ts GavioFeed out/gavio_ad_feed.mp4",
+    "render:youtube": "remotion render src/index.ts GavioYouTube out/gavio_ad_youtube.mp4",
+    "render:story": "remotion render src/index.ts GavioStory out/gavio_ad_story.mp4",
+    "render:hero": "remotion render src/index.ts GavioHero out/gavio_ad_hero.mp4",
+    "render:all": "npm run render:tiktok && npm run render:feed && npm run render:youtube && npm run render:story && npm run render:hero"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.242",
+    "@remotion/bundler": "4.0.242",
+    "@remotion/renderer": "4.0.242",
+    "remotion": "4.0.242",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.9",
+    "typescript": "^5.6.2"
+  }
+}

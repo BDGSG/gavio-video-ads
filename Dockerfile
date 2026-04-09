@@ -1,13 +1,23 @@
 FROM python:3.12-slim
 
-# Install FFmpeg + fonts
+# Install system deps: FFmpeg, Node.js 20, Chromium for Remotion
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
-    fonts-liberation \
     curl \
+    gnupg \
+    chromium \
+    fonts-liberation \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+
+# Install Remotion project
+COPY remotion/package.json remotion/package-lock.json* remotion/
+RUN cd remotion && npm install
+
+COPY remotion/ remotion/
 
 # Install Python deps
 COPY requirements.txt .
@@ -20,13 +30,18 @@ RUN mkdir -p /data/gavio_video_ads/assets/fonts && \
     cp /data/gavio_video_ads/assets/fonts/Montserrat-Bold.ttf \
     /data/gavio_video_ads/assets/fonts/Montserrat-Regular.ttf
 
-# Copy app
-COPY . .
+# Copy Python app
+COPY *.py ./
 
 # Create directories
 RUN mkdir -p /data/gavio_video_ads/output \
     /data/gavio_video_ads/assets/music \
-    /data/gavio_video_ads/assets/images
+    /data/gavio_video_ads/assets/images \
+    /app/remotion/out
+
+# Chromium for Remotion
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+ENV CHROMIUM_PATH=/usr/bin/chromium
 
 EXPOSE 3857
 ENV PORT=3857
