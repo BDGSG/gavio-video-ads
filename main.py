@@ -1,5 +1,6 @@
 """Gavio Video Ads Generator — FastAPI service with Remotion rendering."""
 import os
+import httpx
 from datetime import datetime
 from fastapi import FastAPI, BackgroundTasks, HTTPException
 from fastapi.responses import FileResponse, JSONResponse
@@ -105,6 +106,33 @@ async def list_videos():
                 "template": TEMPLATES_INFO.get(name, {}).get("label", name),
             })
     return {"videos": videos}
+
+
+@app.post("/save-from-url")
+async def save_from_url(body: dict):
+    """Download a video from URL and save it permanently."""
+    url = body.get("url")
+    name = body.get("name")
+    if not url or not name:
+        raise HTTPException(status_code=400, detail="url and name required")
+    output_path = os.path.join(config.OUTPUT_DIR, f"gavio_seedance_{name}.mp4")
+    async with httpx.AsyncClient(timeout=120) as client:
+        resp = await client.get(url)
+        if resp.status_code != 200:
+            raise HTTPException(status_code=502, detail=f"Failed to download: HTTP {resp.status_code}")
+        with open(output_path, "wb") as f:
+            f.write(resp.content)
+    size_mb = round(os.path.getsize(output_path) / (1024 * 1024), 2)
+    return {"saved": output_path, "size_mb": size_mb, "download": f"/download-seedance/{name}"}
+
+
+@app.get("/download-seedance/{name}")
+async def download_seedance(name: str):
+    """Download a saved Seedance video."""
+    path = os.path.join(config.OUTPUT_DIR, f"gavio_seedance_{name}.mp4")
+    if not os.path.exists(path):
+        raise HTTPException(status_code=404, detail=f"Seedance video '{name}' not found")
+    return FileResponse(path, media_type="video/mp4", filename=f"gavio_seedance_{name}.mp4")
 
 
 async def _render_single(template_name: str):
